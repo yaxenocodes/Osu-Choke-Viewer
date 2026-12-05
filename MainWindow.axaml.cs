@@ -78,5 +78,13 @@ public partial class MainWindow : Window
     {
         ShowPlays();
     }
+    private void CheckChanged(object? sender, RoutedEventArgs e)
+    {
+        ShowPlays();
+    }
+    private void NumberChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        ShowPlays();
+    }
 
 }
