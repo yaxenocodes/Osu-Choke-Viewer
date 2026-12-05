@@ -14,6 +14,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _settings = SettingsStore.Load();
+        LazerSwitch.IsChecked = _settings.UseLazer;
         string[]? saved = CredentialStore.Load();
         if (saved != null)
         {
@@ -26,6 +28,7 @@ public partial class MainWindow : Window
     private List<Play> _allPlays = new List<Play>();
     private int _page = 0;
     private bool _calculating = false;
+    private AppSettings _settings = new AppSettings();
     private string _clientId = "";
     private string _clientSecret = "";
     private async void SubmitButton_Click(object? sender, RoutedEventArgs e)
@@ -97,8 +100,8 @@ public partial class MainWindow : Window
                 string lazerPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "osulazer", "current", "osu!.exe");
                 if (!File.Exists(lazerPath))
                 {
-                OutputText.Text = "Could not find osu!(lazer) at " + lazerPath;
-                return;
+                    OutputText.Text = "Could not find osu!(lazer) at " + lazerPath;
+                    return;
                 }
                 Process.Start(new ProcessStartInfo(lazerPath, url));
             }
@@ -107,6 +110,11 @@ public partial class MainWindow : Window
                 Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
             }
         }
+    }
+    private void LazerSwitch_Changed(object? sender, RoutedEventArgs e)
+    {
+        _settings.UseLazer = LazerSwitch.IsChecked == true;
+        SettingsStore.Save(_settings);
     }
     private async Task LoadSsAsync(List<Play> list)
     {
