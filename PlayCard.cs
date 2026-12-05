@@ -31,6 +31,7 @@ public Bitmap? Cover
     public string PpText { get; set; } = "";
     public string SsText { get; set; } = "";
     public string GainText { get; set; } = "";
+    public string ProfileGainText { get; set; } = "";
     public bool ShowSs { get; set; }
     public string BeatmapUrl { get; set; } = "";
     public string DirectUrl { get; set; } = "";

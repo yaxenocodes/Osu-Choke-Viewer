@@ -210,6 +210,8 @@ public partial class MainWindow : Window
         NextButton.IsEnabled = _page < totalPages - 1;
         List<PlayCard> cards = new List<PlayCard>();
         bool showSs = SsBox.IsChecked == true;
+        var allPps = _allPlays.Select(p => p.Pp).ToList();
+        double oldTotal = ProfileMath.WeightedTotal(allPps);
         foreach (Play play in shown)
         {
             PlayCard card = new PlayCard();
@@ -226,6 +228,14 @@ public partial class MainWindow : Window
             card.GainText = play.SsReady ? $"+{play.Gain:F2}pp" : "";
             card.BeatmapUrl = $"https://osu.ppy.sh/beatmapsets/{play.Map.BeatmapSetId}#osu/{play.Map.Id}";
             card.DirectUrl = $"osu://b/{play.Map.Id}";
+            double profileGain = 0;
+            if (play.SsReady)
+            {
+                var swapped = new List<double>(allPps);
+                swapped[swapped.IndexOf(play.Pp)] = play.SsPp;
+                profileGain = ProfileMath.WeightedTotal(swapped) - oldTotal;
+            }
+            card.ProfileGainText = play.SsReady ? $"+{profileGain:F2} profile pp" : "";
             cards.Add(card);
             card.SetId = play.Map.BeatmapSetId;
             card.CoverUrl = play.MapSet.Covers.Card;

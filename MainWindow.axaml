@@ -103,6 +103,7 @@
                                                 <TextBlock Text="If SS" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                                                 <TextBlock Text="{Binding SsText}" FontSize="15" FontWeight="SemiBold"/>
                                                 <TextBlock Text="{Binding GainText}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource AccentTextBrush}"/>
+                                                <TextBlock Text="{Binding ProfileGainText}" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                                             </StackPanel>
                                             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                                 <Button Grid.Column="0" Content="Beatmap page" Tag="{Binding BeatmapUrl}" Click="OpenLink_Click"
