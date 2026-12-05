@@ -16,6 +16,8 @@ public partial class MainWindow : Window
     private List<Play> _allPlays = new List<Play>();
     private int _page = 0;
     private bool _calculating = false;
+    private string _clientId = "";
+    private string _clientSecret = "";
     private async void SubmitButton_Click(object? sender, RoutedEventArgs e)
     {
         string? username = UsernameBox.Text;
@@ -28,9 +30,7 @@ public partial class MainWindow : Window
         try
         {
             var api = new OsuApi();
-            string? id = Environment.GetEnvironmentVariable("OSU_CLIENT_ID");
-            string? secret = Environment.GetEnvironmentVariable("OSU_CLIENT_SECRET");
-            string token = await api.GetTokenAsync(id, secret);
+            string token = await api.GetTokenAsync(_clientId, _clientSecret);
             int userId = await api.GetUserIdAsync(token, username);
             List<Play> plays = await api.GetTopPlaysAsync(token, userId);
             _allPlays = plays;
@@ -41,6 +41,20 @@ public partial class MainWindow : Window
         {
             OutputText.Text = ex.Message;
         }
+    }
+    private void SaveCredsButton_Click(object? sender, RoutedEventArgs e)
+    {
+        string id = (ClientIdBox.Text ?? "").Trim();
+        string secret = (ClientSecretBox.Text ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(secret))
+        {
+            CredsStatus.Text = "Enter both the Client ID and the Client Secret.";
+            return;
+        }
+        _clientId = id;
+        _clientSecret = secret;
+        CredentialsPanel.IsVisible = false;
+        MainPanel.IsVisible = true;
     }
     private async Task LoadSsAsync(List<Play> list)
     {
