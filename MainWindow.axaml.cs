@@ -3,7 +3,7 @@ using System;
 using Avalonia.Interactivity;
 using System.Collections.Generic;
 using System.Linq;
-using TagLib.IFD.Entries;
+using System.Threading.Tasks;
 
 namespace OsuChokeTracker;
 
@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     }
     private List<Play> _allPlays = new List<Play>();
     private int _page = 0;
+    private bool _calculating = false;
     private async void SubmitButton_Click(object? sender, RoutedEventArgs e)
     {
         string? username = UsernameBox.Text;
@@ -32,7 +33,7 @@ public partial class MainWindow : Window
             string token = await api.GetTokenAsync(id, secret);
             int userId = await api.GetUserIdAsync(token, username);
             List<Play> plays = await api.GetTopPlaysAsync(token, userId);
-            _allPlays = plays;           
+            _allPlays = plays;
             _page = 0;
             ShowPlays();
         }
@@ -41,6 +42,36 @@ public partial class MainWindow : Window
             OutputText.Text = ex.Message;
         }
     }
+    private async Task LoadSsAsync(List<Play> list)
+    {
+        _calculating = true;
+        try
+        {
+            MapCache cache = new MapCache();
+            int done = 0;
+            foreach (Play play in list)
+            {
+                if (play.SsReady)
+                {
+                    continue;
+                }
+                string path = await cache.GetMapPathAsync(play.Map.Id);
+                string[] mods = play.GetCalcMods();
+                play.SsPp = await Task.Run(() => PpCalculator.CalculateSs(path, mods));
+                play.SsReady = true;
+                done++;
+                PageLabel.Text = $"Calculating SS pp {done}/{list.Count}";
+            }
+            _calculating = false;
+            ShowPlays();
+        }
+        catch (Exception ex)
+        {
+            _calculating = false;
+            OutputText.Text = ex.Message;
+        }
+    }
+
     private void ShowPlays()
     {
         if (_allPlays.Count == 0)
@@ -82,11 +113,20 @@ public partial class MainWindow : Window
         PrevButton.IsEnabled = _page > 0;
         NextButton.IsEnabled = _page < totalPages - 1;
         string text = "";
+        bool showSs = SsBox.IsChecked == true;
         foreach (Play play in shown)
         {
             text += $"{play.MapSet.Title} [{play.Map.Version}] {play.Accuracy * 100:F2}% {play.Statistics.CountMiss} miss {play.Pp:F3}pp\n";
+            if (showSs && play.SsReady)
+            {
+                text += $"    SS {play.SsPp:F2}pp (+{play.Gain:F2})\n";
+            }
         }
         OutputText.Text = "Plays Shown: " + filtered.Count + "\n\n" + text;
+        if (showSs && !_calculating && shown.Any(play => !play.SsReady))
+        {
+            _ = LoadSsAsync(shown);
+        }
     }
     private void OptionChanged(object? sender, SelectionChangedEventArgs e)
     {

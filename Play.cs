@@ -26,6 +26,8 @@ public class Play
         return result.ToArray();
     }
     public double SsPp { get; set; }
+    public bool SsReady { get; set; }
+    public double Gain => SsPp - Pp;
     [JsonPropertyName("accuracy")]
     public double Accuracy { get; set; }
     [JsonPropertyName("max_combo")]
