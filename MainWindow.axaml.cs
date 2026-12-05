@@ -34,6 +34,24 @@ public partial class MainWindow : Window
             bool onlyMisses = MissesBox.IsChecked == true;
             bool lazerOnly = LazerBox.IsChecked == true;
             List<Play> filtered = plays.Where(play => play.Pp > minPp && ( play.Accuracy*100 < maxAcc) && (!onlyMisses || play.Statistics.CountMiss > 0) && (!lazerOnly || play.Type == "solo_score")).ToList();
+            int sortChoice = SortBox.SelectedIndex;
+            if (sortChoice == 0)
+            {
+                filtered = filtered.OrderBy(play => play.Accuracy ).ToList();
+            }
+            else if (sortChoice == 1)
+            {
+                filtered = filtered.OrderBy(play => play.Pp ).ToList();
+            }
+            else if (sortChoice == 2)
+            {
+                filtered = filtered.OrderBy(play => play.Statistics.CountMiss).ToList();
+            }
+            bool highToLow = OrderBox.SelectedIndex == 0;
+            if (highToLow)
+            {
+                filtered.Reverse();
+            }
             string text = "";
             foreach (Play play in filtered)
             {

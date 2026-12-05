@@ -31,6 +31,13 @@
                     </ComboBox>
                 </StackPanel>
                 <StackPanel Margin="0,0,16,8">
+                    <TextBlock Text="Sort Order"/>
+                    <ComboBox x:Name="OrderBox" SelectedIndex="0" Width="140">
+                        <ComboBoxItem>High to Low</ComboBoxItem>
+                        <ComboBoxItem>Low to High</ComboBoxItem>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Margin="0,0,16,8">
                     <TextBlock Text="Plays per page"/>
                     <ComboBox x:Name="PpPg" SelectedIndex="0" Width="120">
                         <ComboBoxItem>10</ComboBoxItem>
