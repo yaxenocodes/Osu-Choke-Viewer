@@ -23,7 +23,7 @@
                 </StackPanel>
                 <StackPanel Margin="0,0,16,8">
                     <TextBlock Text="Sort by"/>
-                    <ComboBox x:Name="SortBox" SelectedIndex="0" Width="160">
+                    <ComboBox x:Name="SortBox" SelectedIndex="0" Width="160" SelectionChanged="OptionChanged">
                         <ComboBoxItem>Accuracy</ComboBoxItem>
                         <ComboBoxItem>PP</ComboBoxItem>
                         <ComboBoxItem>Most Misses</ComboBoxItem>
@@ -32,14 +32,14 @@
                 </StackPanel>
                 <StackPanel Margin="0,0,16,8">
                     <TextBlock Text="Sort Order"/>
-                    <ComboBox x:Name="OrderBox" SelectedIndex="0" Width="140">
+                    <ComboBox x:Name="OrderBox" SelectedIndex="0" Width="140" SelectionChanged="OptionChanged">
                         <ComboBoxItem>High to Low</ComboBoxItem>
                         <ComboBoxItem>Low to High</ComboBoxItem>
                     </ComboBox>
                 </StackPanel>
                 <StackPanel Margin="0,0,16,8">
                     <TextBlock Text="Plays per page"/>
-                    <ComboBox x:Name="PpPg" SelectedIndex="0" Width="120">
+                    <ComboBox x:Name="PpPg" SelectedIndex="0" Width="120" SelectionChanged="OptionChanged">
                         <ComboBoxItem>10</ComboBoxItem>
                         <ComboBoxItem>20</ComboBoxItem>
                         <ComboBoxItem>50</ComboBoxItem>
