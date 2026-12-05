@@ -1,0 +1,50 @@
+using Avalonia.Controls;
+using System;
+using Avalonia.Interactivity;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace OsuChokeTracker;
+
+public partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+    }
+    private async void SubmitButton_Click(object? sender, RoutedEventArgs e)
+    {
+        string? username = UsernameBox.Text;
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            OutputText.Text = "Enter username before you continue.";
+            return;
+        }
+        OutputText.Text = "Working Please wait...";
+        try
+        {
+            var api = new OsuApi();
+            string? id = Environment.GetEnvironmentVariable("OSU_CLIENT_ID");
+            string? secret = Environment.GetEnvironmentVariable("OSU_CLIENT_SECRET");
+            string token = await api.GetTokenAsync(id, secret);
+            int userId = await api.GetUserIdAsync(token, username);
+            List<Play> plays = await api.GetTopPlaysAsync(token, userId);
+            double minPp = (double)(MinPpBox.Value ?? 0);
+            double maxAcc = (double)(MaxAccBox.Value ?? 0);
+            bool onlyMisses = MissesBox.IsChecked == true;
+            bool lazerOnly = LazerBox.IsChecked == true;
+            List<Play> filtered = plays.Where(play => play.Pp > minPp && ( play.Accuracy*100 < maxAcc) && (!onlyMisses || play.Statistics.CountMiss > 0) && (!lazerOnly || play.Type == "solo_score")).ToList();
+            string text = "";
+            foreach (Play play in filtered)
+            {
+                text += $"{play.MapSet.Title} [{play.Map.Version}] {play.Accuracy * 100:F2}% {play.Statistics.CountMiss} miss {play.Pp:F3}pp\n";
+            }
+            OutputText.Text = "Plays Shown: " + filtered.Count + "\n\n" + text;
+        }
+        catch (Exception ex)
+        {
+            OutputText.Text = ex.Message;
+        }
+    }
+
+}
