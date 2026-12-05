@@ -14,6 +14,7 @@
                     <TextBox x:Name="UsernameBox" PlaceholderText="Osu! username" Width="240"/>
                     <Button x:Name="SubmitButton" Content="Search" Click="SubmitButton_Click" Classes="accent"/>
                     <Button x:Name="LogoutButton" Content="Log out" Click="LogoutButton_Click"/>
+                    <ToggleSwitch x:Name="LazerSwitch" OffContent="osu!direct: Stable" OnContent="osu!direct: Lazer" VerticalAlignment="Center"/>
                 </StackPanel>
                 <WrapPanel>
                     <StackPanel Margin="0,0,16,8">

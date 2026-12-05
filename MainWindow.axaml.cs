@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Diagnostics;
+using System.IO;
 
 namespace OsuChokeTracker;
 
@@ -90,7 +91,21 @@ public partial class MainWindow : Window
     {
         if (sender is Button button && button.Tag is string url)
         {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            bool useLazer = LazerSwitch.IsChecked == true && url.StartsWith("osu://");
+            if (useLazer)
+            {
+                string lazerPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "osulazer", "current", "osu!.exe");
+                if (!File.Exists(lazerPath))
+                {
+                OutputText.Text = "Could not find osu!(lazer) at " + lazerPath;
+                return;
+                }
+                Process.Start(new ProcessStartInfo(lazerPath, url));
+            }
+            else
+            {
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            }
         }
     }
     private async Task LoadSsAsync(List<Play> list)
