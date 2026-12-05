@@ -12,6 +12,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBox x:Name="UsernameBox" PlaceholderText="Osu! username" Width="240"/>
                     <Button x:Name="SubmitButton" Content="Submit" Click="SubmitButton_Click" />
+                    <Button x:Name="LogoutButton" Content="Log out" Click="LogoutButton_Click"/>
                 </StackPanel>
                 <WrapPanel>
                     <StackPanel Margin="0,0,16,8">

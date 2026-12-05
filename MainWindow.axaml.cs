@@ -12,6 +12,14 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        string[]? saved = CredentialStore.Load();
+        if (saved != null)
+        {
+            _clientId = saved[0];
+            _clientSecret = saved[1];
+            CredentialsPanel.IsVisible = false;
+            MainPanel.IsVisible = true;
+        }
     }
     private List<Play> _allPlays = new List<Play>();
     private int _page = 0;
@@ -53,8 +61,28 @@ public partial class MainWindow : Window
         }
         _clientId = id;
         _clientSecret = secret;
+        CredentialStore.Save(id, secret);
         CredentialsPanel.IsVisible = false;
         MainPanel.IsVisible = true;
+    }
+    private async void LogoutButton_Click(object? sender, RoutedEventArgs e)
+    {
+        ConfirmWindow dialog = new ConfirmWindow();
+        bool confirmed = await dialog.ShowDialog<bool>(this);
+        if (!confirmed)
+        {
+            return;
+        }
+        CredentialStore.Delete();
+        _clientId = "";
+        _clientSecret = ""; 
+        _allPlays = new List<Play>();
+        OutputText.Text ="Results will appear here.";
+        ClientIdBox.Text = "";
+        ClientSecretBox.Text = "";
+        CredsStatus.Text = "";
+        MainPanel.IsVisible = false;
+        CredentialsPanel.IsVisible = true;
     }
     private async Task LoadSsAsync(List<Play> list)
     {
