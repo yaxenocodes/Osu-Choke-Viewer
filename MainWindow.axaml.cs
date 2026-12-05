@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Diagnostics;
 
 namespace OsuChokeTracker;
 
@@ -75,14 +76,22 @@ public partial class MainWindow : Window
         }
         CredentialStore.Delete();
         _clientId = "";
-        _clientSecret = ""; 
+        _clientSecret = "";
         _allPlays = new List<Play>();
-        OutputText.Text ="Results will appear here.";
+        CardsList.ItemsSource = null;
+        OutputText.Text = "Results will appear here.";
         ClientIdBox.Text = "";
         ClientSecretBox.Text = "";
         CredsStatus.Text = "";
         MainPanel.IsVisible = false;
         CredentialsPanel.IsVisible = true;
+    }
+    private void OpenLink_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.Tag is string url)
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
     }
     private async Task LoadSsAsync(List<Play> list)
     {
@@ -154,17 +163,28 @@ public partial class MainWindow : Window
         PageLabel.Text = $"Page {_page + 1} of {totalPages}";
         PrevButton.IsEnabled = _page > 0;
         NextButton.IsEnabled = _page < totalPages - 1;
-        string text = "";
+        List<PlayCard> cards = new List<PlayCard>();
         bool showSs = SsBox.IsChecked == true;
         foreach (Play play in shown)
         {
-            text += $"{play.MapSet.Title} [{play.Map.Version}] {play.Accuracy * 100:F2}% {play.Statistics.CountMiss} miss {play.Pp:F3}pp\n";
-            if (showSs && play.SsReady)
-            {
-                text += $"    SS {play.SsPp:F2}pp (+{play.Gain:F2})\n";
-            }
+            PlayCard card = new PlayCard();
+            card.Title = play.MapSet.Title;
+            card.Subtitle = $"{play.MapSet.Artist} · {play.Map.Version}";
+            string mods = play.Mods.Count > 0 ? string.Join(", ", play.Mods) : "NM";
+            string version = play.Type == "solo_score" ? "Lazer" : "Stable";
+            card.ModsText = $"{mods} · {version}";
+            card.AccText = $"{play.Accuracy * 100:F2}%";
+            card.MissText = play.Statistics.CountMiss.ToString();
+            card.PpText = $"{play.Pp:F2}pp";
+            card.ShowSs = showSs;
+            card.SsText = play.SsReady ? $"{play.SsPp:F2}pp" : "calculating...";
+            card.GainText = play.SsReady ? $"+{play.Gain:F2}pp" : "";
+            card.BeatmapUrl = $"https://osu.ppy.sh/beatmapsets/{play.Map.BeatmapSetId}#osu/{play.Map.Id}";
+            card.DirectUrl = $"osu://b/{play.Map.Id}";
+            cards.Add(card);
         }
-        OutputText.Text = "Plays Shown: " + filtered.Count + "\n\n" + text;
+        CardsList.ItemsSource = cards;
+        OutputText.Text = "Plays Shown: " + filtered.Count;
         if (showSs && !_calculating && shown.Any(play => !play.SsReady))
         {
             _ = LoadSsAsync(shown);

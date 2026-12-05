@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="using:OsuChokeTracker"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="OsuChokeTracker.MainWindow"
         Title="Osu! Choke Tracker" Width="900" Height="650" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}">
@@ -11,7 +12,7 @@
                 <TextBlock Text="Osu! Choke Tracker" FontSize="24"/>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBox x:Name="UsernameBox" PlaceholderText="Osu! username" Width="240"/>
-                    <Button x:Name="SubmitButton" Content="Submit" Click="SubmitButton_Click" Classes="accent"/>
+                    <Button x:Name="SubmitButton" Content="Search" Click="SubmitButton_Click" Classes="accent"/>
                     <Button x:Name="LogoutButton" Content="Log out" Click="LogoutButton_Click"/>
                 </StackPanel>
                 <WrapPanel>
@@ -62,7 +63,52 @@
                 <Button x:Name="NextButton" Content="Next" Click="NextButton_Click" />
             </StackPanel>
             <ScrollViewer>
-                <SelectableTextBlock x:Name="OutputText" Text="Results will appear here." TextWrapping="Wrap"/>
+                <StackPanel Spacing="12">
+                    <SelectableTextBlock x:Name="OutputText" Text="Results will appear here." TextWrapping="Wrap"/>
+                    <ItemsControl x:Name="CardsList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="local:PlayCard">
+                                <Border Width="280" Margin="0,0,16,16" Padding="16" CornerRadius="16" BorderThickness="1"
+                                        Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource LineBrush}">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Text="{Binding ModsText}" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+                                        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Subtitle}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
+                                        <Grid ColumnDefinitions="*,*,*">
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Accuracy" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                                                <TextBlock Text="{Binding AccText}" FontSize="15" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="Misses" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                                                <TextBlock Text="{Binding MissText}" FontSize="15" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Current" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                                                <TextBlock Text="{Binding PpText}" FontSize="15" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel IsVisible="{Binding ShowSs}" Spacing="2">
+                                            <TextBlock Text="If SS" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
+                                            <TextBlock Text="{Binding SsText}" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding GainText}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource AccentTextBrush}"/>
+                                        </StackPanel>
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                            <Button Grid.Column="0" Content="Beatmap page" Tag="{Binding BeatmapUrl}" Click="OpenLink_Click"
+                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                                                    <Button Grid.Column="1" Content="osu!direct" Tag="{Binding DirectUrl}" Click="OpenLink_Click" Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
             </ScrollViewer>
         </DockPanel>
         <StackPanel x:Name="CredentialsPanel" Margin="16" Spacing="12" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center">
