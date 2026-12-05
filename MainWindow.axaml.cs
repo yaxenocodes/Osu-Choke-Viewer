@@ -16,6 +16,9 @@ public partial class MainWindow : Window
     private int _page = 0;
     private async void SubmitButton_Click(object? sender, RoutedEventArgs e)
     {
+        OutputText.Text = PpCalculator.CalculateSs(@"C:\Projects\GameCalc\5682373.osu", new[] { "HR" }).ToString();
+        return;
+
         string? username = UsernameBox.Text;
         if (string.IsNullOrWhiteSpace(username))
         {
