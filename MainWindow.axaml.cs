@@ -3,6 +3,7 @@ using System;
 using Avalonia.Interactivity;
 using System.Collections.Generic;
 using System.Linq;
+using TagLib.IFD.Entries;
 
 namespace OsuChokeTracker;
 
@@ -31,7 +32,7 @@ public partial class MainWindow : Window
             string token = await api.GetTokenAsync(id, secret);
             int userId = await api.GetUserIdAsync(token, username);
             List<Play> plays = await api.GetTopPlaysAsync(token, userId);
-            _allPlays = plays;
+            _allPlays = plays;           
             _page = 0;
             ShowPlays();
         }
