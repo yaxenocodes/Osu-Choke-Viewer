@@ -4,7 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="OsuChokeTracker.ConfirmWindow"
-        Title="Log Out" Width="420" Height="200" CanResize="False" WindowStartupLocation="CenterOwner">
+        Title="Log Out" Width="420" Height="200" CanResize="False" WindowStartupLocation="CenterOwner" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}">
     <StackPanel Margin="24" Spacing="16">
         <TextBlock TextWrapping="Wrap" Text="Are you sure you want to logout? You will have to re-enter your OAuth Credentials to log back in"/>
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">

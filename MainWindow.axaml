@@ -4,7 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="OsuChokeTracker.MainWindow"
-        Title="Osu! Choke Tracker" Width="900" Height="650">
+        Title="Osu! Choke Tracker" Width="900" Height="650" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}">
     <Grid>
         <DockPanel x:Name="MainPanel" IsVisible="False" Margin="16">
             <StackPanel DockPanel.Dock="Top" Spacing="12">

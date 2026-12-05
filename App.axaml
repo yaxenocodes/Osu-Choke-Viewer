@@ -1,9 +1,32 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="OsuChokeTracker.App"
-             RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
-
+             RequestedThemeVariant="Dark">
+    <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+    <Application.Resources>
+        <Color x:Key="BgColor">#0f0b1a</Color>
+        <Color x:Key="CardColor">#181226</Color>
+        <Color x:Key="LineColor">#2a2140</Color>
+        <Color x:Key="TextColor">#f3effa</Color>
+        <Color x:Key="MutedColor">#a59fb8</Color>
+        <Color x:Key="AccentStartColor">#7c3aed</Color>
+        <Color x:Key="AccentEndColor">#c026d3</Color>
+        <Color x:Key="AccentLightStartColor">#a78bfa</Color>
+        <Color x:Key="AccentLightEndColor">#e879f9</Color>
+        <LinearGradientBrush x:Key="AccentBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Color="{StaticResource AccentStartColor}" Offset="0"/>
+            <GradientStop Color="{StaticResource AccentEndColor}" Offset="1"/>
+        </LinearGradientBrush>
+         <LinearGradientBrush x:Key="AccentTextBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Color="{StaticResource AccentLightStartColor}" Offset="0"/>
+            <GradientStop Color="{StaticResource AccentLightEndColor}" Offset="1"/>
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}"/>
+        <SolidColorBrush x:Key="CardBrush" Color="{StaticResource CardColor}"/>
+        <SolidColorBrush x:Key="LineBrush" Color="{StaticResource LineColor}"/>
+        <SolidColorBrush x:Key="TextBrush" Color="{StaticResource TextColor}"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource MutedColor}"/>
+    </Application.Resources>
     <Application.Styles>
         <Fluent2Theme />
     </Application.Styles>
