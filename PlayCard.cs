@@ -1,7 +1,28 @@
+using System.ComponentModel;
+using Avalonia.Media.Imaging;
+
 namespace OsuChokeTracker;
 
-public class PlayCard
+public class PlayCard : INotifyPropertyChanged
 {
+
+
+public event PropertyChangedEventHandler? PropertyChanged;
+
+public int SetId { get; set; }
+public string CoverUrl { get; set; } = "";
+
+private Bitmap? _cover;
+public Bitmap? Cover
+{
+    get { return _cover; }
+    set
+    {
+        _cover = value;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Cover)));
+    }
+}
+
     public string Title { get; set; } = "";
     public string Subtitle { get; set; } = "";
     public string ModsText { get; set; } = "";

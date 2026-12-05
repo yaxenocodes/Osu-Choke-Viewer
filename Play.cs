@@ -62,4 +62,12 @@ public class MapSetInfo
     public string Title { get; set; } = "";
     [JsonPropertyName("artist")]
     public string Artist { get; set; } = "";
+    [JsonPropertyName("covers")]
+    public CoverInfo Covers { get; set; } = new CoverInfo();
+}
+
+public class CoverInfo
+{
+    [JsonPropertyName("card@2x")]
+    public string Card { get; set; } = "";
 }

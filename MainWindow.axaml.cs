@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Diagnostics;
 using System.IO;
+using Avalonia.Media.Imaging;
 
 namespace OsuChokeTracker;
 
@@ -30,6 +31,7 @@ public partial class MainWindow : Window
     private bool _calculating = false;
     private AppSettings _settings = new AppSettings();
     private string _clientId = "";
+    private CoverCache _covers = new CoverCache();
     private string _clientSecret = "";
     private async void SubmitButton_Click(object? sender, RoutedEventArgs e)
     {
@@ -108,6 +110,26 @@ public partial class MainWindow : Window
             else
             {
                 Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            }
+        }
+    }
+    private async Task LoadCoversAsync(List<PlayCard> cards)
+    {
+        foreach (PlayCard card in cards)
+        {
+            string? path = await _covers.GetCoverPathAsync(card.SetId, card.CoverUrl);
+            if (path == null)
+            {
+                continue;
+            }
+            try
+            {
+                using FileStream stream = File.OpenRead(path);
+                card.Cover = Bitmap.DecodeToWidth(stream, 560);
+            }
+            catch
+            {
+                continue;
             }
         }
     }
@@ -205,8 +227,11 @@ public partial class MainWindow : Window
             card.BeatmapUrl = $"https://osu.ppy.sh/beatmapsets/{play.Map.BeatmapSetId}#osu/{play.Map.Id}";
             card.DirectUrl = $"osu://b/{play.Map.Id}";
             cards.Add(card);
+            card.SetId = play.Map.BeatmapSetId;
+            card.CoverUrl = play.MapSet.Covers.Card;
         }
         CardsList.ItemsSource = cards;
+        _ = LoadCoversAsync(cards);
         OutputText.Text = "Plays Shown: " + filtered.Count;
         if (showSs && !_calculating && shown.Any(play => !play.SsReady))
         {
