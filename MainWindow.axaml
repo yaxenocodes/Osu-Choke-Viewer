@@ -11,7 +11,7 @@
                 <TextBlock Text="Osu! Choke Tracker" FontSize="24"/>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBox x:Name="UsernameBox" PlaceholderText="Osu! username" Width="240"/>
-                    <Button x:Name="SubmitButton" Content="Submit" Click="SubmitButton_Click" />
+                    <Button x:Name="SubmitButton" Content="Submit" Click="SubmitButton_Click" Classes="accent"/>
                     <Button x:Name="LogoutButton" Content="Log out" Click="LogoutButton_Click"/>
                 </StackPanel>
                 <WrapPanel>
@@ -70,7 +70,7 @@
             <TextBlock TextWrapping="Wrap" Text="This app needs your own osu! API key. On osu!, open Settings, then OAuth, then New OAuth Application. Name it anything, use http://localhost:7270/ as the callback URL, then paste the Client ID and Client Secret below."/>
             <TextBox x:Name="ClientIdBox" PlaceholderText="Client ID"/>
             <TextBox x:Name="ClientSecretBox" PlaceholderText="Client Secret" PasswordChar="•"/>
-            <Button x:Name="SaveCredsButton" Content="Save and continue" Click="SaveCredsButton_Click"/>
+            <Button x:Name="SaveCredsButton" Content="Save and continue" Click="SaveCredsButton_Click" Classes="accent"/>
             <TextBlock x:Name="CredsStatus"/>
         </StackPanel>
     </Grid>
