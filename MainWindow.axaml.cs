@@ -13,6 +13,7 @@ public partial class MainWindow : Window
         InitializeComponent();
     }
     private List<Play> _allPlays = new List<Play>();
+    private int _page = 0;
     private async void SubmitButton_Click(object? sender, RoutedEventArgs e)
     {
         string? username = UsernameBox.Text;
@@ -31,6 +32,7 @@ public partial class MainWindow : Window
             int userId = await api.GetUserIdAsync(token, username);
             List<Play> plays = await api.GetTopPlaysAsync(token, userId);
             _allPlays = plays;
+            _page = 0;
             ShowPlays();
         }
         catch (Exception ex)
@@ -67,8 +69,19 @@ public partial class MainWindow : Window
         {
             filtered.Reverse();
         }
+        int[] sizes = { 10, 20, 50, 100, int.MaxValue };
+        int perPage = sizes[PpPg.SelectedIndex];
+        int totalPages = Math.Max(1, (int)Math.Ceiling(filtered.Count / (double)perPage));
+        if (_page >= totalPages)
+        {
+            _page = totalPages - 1;
+        }
+        List<Play> shown = filtered.Skip(_page * perPage).Take(perPage).ToList();
+        PageLabel.Text = $"Page {_page + 1} of {totalPages}";
+        PrevButton.IsEnabled = _page > 0;
+        NextButton.IsEnabled = _page < totalPages - 1;
         string text = "";
-        foreach (Play play in filtered)
+        foreach (Play play in shown)
         {
             text += $"{play.MapSet.Title} [{play.Map.Version}] {play.Accuracy * 100:F2}% {play.Statistics.CountMiss} miss {play.Pp:F3}pp\n";
         }
@@ -76,14 +89,27 @@ public partial class MainWindow : Window
     }
     private void OptionChanged(object? sender, SelectionChangedEventArgs e)
     {
+        _page = 0;
         ShowPlays();
     }
     private void CheckChanged(object? sender, RoutedEventArgs e)
     {
+        _page = 0;
         ShowPlays();
     }
     private void NumberChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
+        _page = 0;
+        ShowPlays();
+    }
+    private void PrevButton_Click(object? sender, RoutedEventArgs e)
+    {
+        _page--;
+        ShowPlays();
+    }
+    private void NextButton_Click(object? sender, RoutedEventArgs e)
+    {
+        _page++;
         ShowPlays();
     }
 
