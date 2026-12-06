@@ -25,9 +25,10 @@
         <SolidColorBrush x:Key="LineBrush" Color="{DynamicResource LineColor}"/>
         <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource TextColor}"/>
         <SolidColorBrush x:Key="MutedBrush" Color="{DynamicResource MutedColor}"/>
-        <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#3A2F55"/>
+        <SolidColorBrush x:Key="ScrollBarThumbBackground" Color="#3A2F55"/>
         <SolidColorBrush x:Key="ScrollBarThumbFillPointerOver" Color="#7C3AED"/>
         <SolidColorBrush x:Key="ScrollBarThumbFillPressed" Color="#A78BFA"/>
+        <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="#140F22"/>
     </Application.Resources>
     <Application.Styles>
         <Fluent2Theme />
@@ -71,6 +72,9 @@
         </Style>
         <Style Selector="Button.winbtn.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="#2EE5484D"/>
+        </Style>
+        <Style Selector="ScrollBar /template/ RepeatButton">
+            <Setter Property="IsVisible" Value="False"/>
         </Style>
     </Application.Styles>
 </Application>
