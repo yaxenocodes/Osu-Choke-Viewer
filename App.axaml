@@ -16,7 +16,7 @@
             <GradientStop Color="{DynamicResource AccentStartColor}" Offset="0"/>
             <GradientStop Color="{DynamicResource AccentEndColor}" Offset="1"/>
         </LinearGradientBrush>
-         <LinearGradientBrush x:Key="AccentTextBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+        <LinearGradientBrush x:Key="AccentTextBrush" StartPoint="0%,0%" EndPoint="100%,0%">
             <GradientStop Color="{DynamicResource AccentLightStartColor}" Offset="0"/>
             <GradientStop Color="{DynamicResource AccentLightEndColor}" Offset="1"/>
         </LinearGradientBrush>
@@ -30,21 +30,44 @@
         <Fluent2Theme />
         <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent2.axaml" />
         <Style Selector="Button.accent">
-    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-    <Setter Property="Foreground" Value="White"/>
-    <Setter Property="CornerRadius" Value="10"/>
-    <Setter Property="Padding" Value="20,10"/>
-    <Setter Property="FontWeight" Value="SemiBold"/>
-</Style>
-<Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-    <Setter Property="Foreground" Value="White"/>
-    <Setter Property="Opacity" Value="0.9"/>
-</Style>
-<Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-    <Setter Property="Foreground" Value="White"/>
-    <Setter Property="Opacity" Value="0.8"/>
-</Style>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Opacity" Value="0.9"/>
+        </Style>
+        <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Opacity" Value="0.8"/>
+        </Style>
+        <Style Selector="Button.winbtn">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.winbtn:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        </Style>
+        <Style Selector="Button.winbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#14FFFFFF"/>
+        </Style>
+        <Style Selector="Button.winbtn.close:pointerover">
+            <Setter Property="Foreground" Value="#FF8589"/>
+        </Style>
+        <Style Selector="Button.winbtn.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#2EE5484D"/>
+        </Style>
     </Application.Styles>
 </Application>
