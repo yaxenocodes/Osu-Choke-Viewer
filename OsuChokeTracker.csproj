@@ -4,6 +4,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>logo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +19,7 @@
     </PackageReference>
     <PackageReference Include="ppy.osu.Game.Rulesets.Osu" Version="2026.1203.0" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
+    <AvaloniaResource Include="logo.ico"/>
   </ItemGroup>
     <Target Name="TrimPublish" AfterTargets="ComputeResolvedFilesToPublishList">
       <ItemGroup>

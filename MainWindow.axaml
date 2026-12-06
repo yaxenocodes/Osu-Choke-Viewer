@@ -5,7 +5,11 @@
         xmlns:local="using:OsuChokeTracker"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="OsuChokeTracker.MainWindow"
-        Title="Osu! Choke Tracker" Width="900" Height="650" WindowDecorations="BorderOnly" ExtendClientAreaToDecorationsHint="True" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}">
+        Icon="/logo.ico"
+        Title="Osu! Choke Tracker" Width="900" Height="650" WindowDecorations="BorderOnly" 
+        ExtendClientAreaToDecorationsHint="True" 
+        Background="{DynamicResource BgBrush}" 
+        Foreground="{DynamicResource TextBrush}">
     <Grid RowDefinitions="Auto,*">
         <Border Grid.Row="0" Height="26" PointerPressed="TitleBar_PointerPressed" Background="Transparent"
                 WindowDecorationProperties.ElementRole="TitleBar">

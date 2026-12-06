@@ -91,14 +91,15 @@ Window bar (built, works):
 - Button styles are in `App.axaml`: `Button.winbtn` (rounded square, transparent, muted icon), `:pointerover` (text color icon, `#14FFFFFF` highlight on `/template/ ContentPresenter#PART_ContentPresenter`), and `Button.winbtn.close` for the soft red hover (`#2EE5484D` background, `#FF8589` icon). The close button has `Classes="winbtn close"`.
 - Possible later setting: a "dots" style for the buttons (three small circles, macOS style).
 
-Scroll bar (colors, arrows and width done, gradient still to do):
+Scroll bar (done):
 - The app uses `Fluent2Theme`, so the resource names come from the `Avalonia.Themes.Fluent2` package. They were found by scanning `Avalonia.Themes.Fluent2.dll` for text starting with `ScrollBar`. Names are case-sensitive and a wrong name is silently ignored, so there is no error when a name is wrong.
 - In `Application.Resources`: `ScrollBarThumbBackground` (the resting color, `#3A2F55`), `ScrollBarThumbFillPointerOver` (`#7C3AED`), `ScrollBarThumbFillPressed` (`#A78BFA`), `ScrollBarTrackFillPointerOver` (dark track `#140F22`), and `ScrollBarVerticalThumbCollapsedTransform` as a `ScaleTransform` with `ScaleX="0.5"` (resting thumb is about 3 px wide, expanded is about 6 px).
 - Other names that exist if needed: `ScrollBarSize`, `ScrollBarThumbThickness`, `ScrollBarThumbCornerRadius`, `ScrollBarTrackFill`, `ScrollBarThumbFillDisabled`.
 - Names that do NOT exist in this theme (do nothing): `ScrollBarThumbFill`, `ScrollBarPanningThumbBackground`.
 - The arrow buttons are hidden with a style in `Application.Styles`: selector `ScrollBar /template/ RepeatButton`, setter `IsVisible` = `False`.
 - The scroll bar already grows on hover by itself (this is the theme's own behavior).
-- Still to do (6h-3): make `ScrollBarThumbFillPointerOver` a top-to-bottom `LinearGradientBrush` (`#7C3AED` to `#C026D3`) and `ScrollBarThumbFillPressed` the lighter pair (`#A78BFA` to `#E879F9`).
+- Gradients (the "hot" pair): `ScrollBarThumbFillPointerOver` is a top-to-bottom `LinearGradientBrush` (`StartPoint="0%,0%" EndPoint="0%,100%"`) from `#7C3AED` to `#FF4FD8`, and `ScrollBarThumbFillPressed` goes from `#A78BFA` to `#FFB3F0`. The gradient needs a normal closing tag, not `/>`. The first version used the button colors (`#7C3AED` to `#C026D3`) and looked too tame on a thumb this thin.
+- Possible experiment: `ScrollBarThumbThickness` for a wider expanded thumb (not tested).
 
 ## Things that are easy to forget
 
@@ -155,14 +156,13 @@ Numbers seen in the app for YaXeno's plays (same in the debug and the release bu
 
 ## Done so far
 
-Settings screen with a color wheel for the accent color, Reset colors, the accent color saved between launches (tested, works), Connect to osu!, plays list, filters (minimum pp, maximum accuracy, only misses, lazer only), sorting with high-to-low and low-to-high, paging, live updates, the pp calculator inside the app, map download and cache, SS pp and Play gain per play, credentials screen, encrypted saving, Log out with confirmation, dark theme with named colors, gradient buttons, the card grid, beatmap page and osu!direct links on each card, the lazer switch and saving it between launches, Search button text, cover images with a disk cache, Profile gain, Most Gain sorting, build trimming (104 MB without the .NET runtime), custom window bar with working minimize, maximize and close buttons (6g), scroll bar colors, hidden arrows and resting width (6h).
+Settings screen with a color wheel for the accent color, Reset colors, the accent color saved between launches (tested, works), Connect to osu!, plays list, filters (minimum pp, maximum accuracy, only misses, lazer only), sorting with high-to-low and low-to-high, paging, live updates, the pp calculator inside the app, map download and cache, SS pp and Play gain per play, credentials screen, encrypted saving, Log out with confirmation, dark theme with named colors, gradient buttons, the card grid, beatmap page and osu!direct links on each card, the lazer switch and saving it between launches, Search button text, cover images with a disk cache, Profile gain, Most Gain sorting, build trimming (104 MB without the .NET runtime), custom window bar with working minimize, maximize and close buttons (6g), custom scroll bar with gradient on hover and drag (6h).
 
 ## Not done yet (in this order)
 
-1. Finish the custom scroll bar (6h-3): the gradient on hover and while dragging (see above).
-2. Packaging and the comparison with Electron: size with and without the .NET runtime, startup time, pp accuracy. Also make the `.ico` from the logo SVG and set it as the window icon and the exe icon.
-3. Color customizing, last: one swatch row (a dropdown `ColorPicker` with the wheel) for each of the 9 colors, saving all 9 colors, Reset colors for all 9, and hardening so a bad saved color falls back to the default instead of crashing the app at startup. Maybe also a setting for the lazer location.
-4. Optional, parked: use the `perfect` field to catch slider-break chokes. Log in with osu!. Fade at the bottom of the covers. Cut the build further (more unused game files, for example the `av*.dll` video files).
+1. Packaging and the comparison with Electron: size with and without the .NET runtime, startup time, pp accuracy. Also make the `.ico` from the logo SVG and set it as the window icon and the exe icon.
+2. Color customizing, last: one swatch row (a dropdown `ColorPicker` with the wheel) for each of the 9 colors, saving all 9 colors, Reset colors for all 9, and hardening so a bad saved color falls back to the default instead of crashing the app at startup. Maybe also a setting for the lazer location.
+3. Optional, parked: use the `perfect` field to catch slider-break chokes. Log in with osu!. Fade at the bottom of the covers. Cut the build further (more unused game files, for example the `av*.dll` video files).
 
 ## Ideas for later releases (not planned yet)
 
