@@ -9,7 +9,17 @@
     <Grid RowDefinitions="Auto,*">
         <Border Grid.Row="0" Height="34" PointerPressed="TitleBar_PointerPressed" Background="Transparent"
                 WindowDecorationProperties.ElementRole="TitleBar">
-            <!--Buttons will go here for minimize/maximize/closing the window-->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Spacing="2">
+                <Button x:Name="MinButton" Classes="winbtn" Click="MinButton_Click" WindowDecorationProperties.ElementRole="MinimizeButton">
+                    <Path Data="M2,6 L10,6" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.5" StrokeLineCap="Round" />
+                </Button>
+                <Button x:Name="MaxButton" Classes="winbtn" Click="MaxButton_Click" WindowDecorationProperties.ElementRole="MaximizeButton">
+                    <Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.5" />
+                </Button>
+                <Button x:Name="CloseButton" Classes="winbtn" Click="CloseButton_Click" WindowDecorationProperties.ElementRole="CloseButton">
+                    <Path Data="M2.5,2.5 L9.5,9.5 M9.5,2.5 L2.5,9.5" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.5" StrokeLineCap="Round" />
+                </Button>
+            </StackPanel>
         </Border>
         <Grid Grid.Row="1">
             <DockPanel x:Name="MainPanel" IsVisible="False" Margin="16">
