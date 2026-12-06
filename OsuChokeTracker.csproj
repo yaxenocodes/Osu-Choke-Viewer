@@ -18,4 +18,10 @@
     <PackageReference Include="ppy.osu.Game.Rulesets.Osu" Version="2026.1203.0" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
   </ItemGroup>
+    <Target Name="TrimPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+      <ItemGroup>
+        <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+        <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'osu.Game.Resources.dll'" />
+      </ItemGroup>
+      </Target>
 </Project>
