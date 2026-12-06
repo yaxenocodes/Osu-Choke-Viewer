@@ -131,7 +131,7 @@
         <StackPanel x:Name="SettingsPanel" IsVisible="False" Margin="16" Spacing="12">
             <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold" />
             <TextBlock Text="Accent Color" />
-            <ColorView x:Name="AccentPicker" Width="420" HorizontalAlignment="Left" />
+            <ColorView x:Name="AccentPicker" Width="420" HorizontalAlignment="Left" ColorChanged="AccentPicker_ColorChanged" />
             <StackPanel Orientation="Horizontal" Spacing="12">
                 <Button x:Name="ResetButton" Content="Reset colors" />
                 <Button x:Name="BackButton" Content="Back" Classes="accent" Click="BackButton_Click" />

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Diagnostics;
 using System.IO;
 using Avalonia.Media.Imaging;
+using Avalonia;
 
 namespace OsuChokeTracker;
 
@@ -289,6 +290,10 @@ public partial class MainWindow : Window
     {
         MainPanel.IsVisible = true;
         SettingsPanel.IsVisible = false;
+    }
+    private void AccentPicker_ColorChanged(object? sender, ColorChangedEventArgs e)
+    {
+        Application.Current!.Resources["AccentStartColor"] = e.NewColor;
     }
 
 }
