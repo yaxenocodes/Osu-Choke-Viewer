@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.IO;
 using Avalonia.Media.Imaging;
 using Avalonia;
+using Avalonia.Media;
 
 namespace OsuChokeTracker;
 
@@ -16,6 +17,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        AccentPicker.Color = Color.Parse("#7c3aed");
         _settings = SettingsStore.Load();
         LazerSwitch.IsChecked = _settings.UseLazer;
         string[]? saved = CredentialStore.Load();
@@ -295,5 +297,9 @@ public partial class MainWindow : Window
     {
         Application.Current!.Resources["AccentStartColor"] = e.NewColor;
     }
+    private void ResetButton_Click(object? sender, RoutedEventArgs e)
+{
+    AccentPicker.Color = Color.Parse("#7c3aed");
+}
 
 }
