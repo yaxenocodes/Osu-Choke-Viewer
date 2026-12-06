@@ -67,6 +67,39 @@ All colors are named so the settings tab can change them later. Windows use `{Dy
 - Only the accent START color is editable so far. The end of the gradient and the other colors are fixed in `App.axaml`.
 - The XAML preview panel in VS Code often shows errors about `ColorView` until you run `dotnet build`. Trust the build and the real app, not the preview.
 
+## Logo (chosen, to be used as the program icon)
+
+- Design: a white ring on the purple to magenta gradient rounded square. The ring is open at the upper right, with the broken-off pieces flying out of the gap and getting smaller the further they go (two dashes, then two dots). It stands for a combo break. No text on it.
+- It is meant to be the window icon, the taskbar icon and the exe icon in the final package. That needs a `.ico` file made from the SVG below (sizes 16, 32, 48, 256). Do this at step 7 (packaging), not before.
+- Why this one: a plain open ring looks like a refresh or power icon, so the pieces flying out are what make it read as "broken". Keep the pieces shrinking outward so it does not turn into a loading spinner.
+- Colors: gradient from `#7c3aed` (top left) to `#c026d3` (bottom right), the same as `AccentStartColor` and `AccentEndColor`. The ring and pieces are white.
+- The SVG source (120 by 120). Save it as `logo.svg` somewhere safe:
+
+```
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#c026d3"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#g)"/><path d="M86.0 66.0 A28 28 0 1 1 42.3 42.8" stroke="#fff" stroke-width="12.0" stroke-linecap="round" fill="none" opacity="1"/><path d="M52.0 29.6 A28 28 0 0 1 62.7 29.4" stroke="#fff" stroke-width="11.0" stroke-linecap="round" fill="none" opacity="1"/><path d="M80.7 27.2 A28 28 0 0 1 85.5 30.5" stroke="#fff" stroke-width="9.0" stroke-linecap="round" fill="none" opacity="0.95"/><circle cx="103.0" cy="40.0" r="4.6" fill="#fff" opacity="0.9"/><circle cx="63.7" cy="11.3" r="3.2" fill="#fff" opacity="0.8"/></svg>
+```
+
+- At small sizes (taskbar, 16 px) the stroke should be a bit thicker so the ring still reads. When making the `.ico`, make the small sizes with thicker strokes.
+
+## Custom window bar and scroll bar
+
+Window bar (built, works):
+- `<Window>` has `WindowDecorations="BorderOnly"` AND `ExtendClientAreaToDecorationsHint="True"`. Without the second one, Windows leaves a solid grey band (about 7 px, `#2B2B2B`) above the app.
+- The top strip is a `Border` with `Background="Transparent"` (so the empty strip can be clicked) and `WindowDecorationProperties.ElementRole="TitleBar"`. That role gives double-click to maximize and resizing from the edges, but NOT dragging. Dragging is `PointerPressed="TitleBar_PointerPressed"` which calls `BeginMoveDrag(e)` when the left button is down.
+- The `ElementRole` on the three buttons did nothing in this app. They work through normal `Click` handlers (`MinButton_Click`, `MaxButton_Click` toggles maximize, `CloseButton_Click` calls `Close()`).
+- Look: no title, no icon, no line under the strip. The panels under it use a top margin of 0 (`Margin="16,0,16,16"`) because the strip already gives the space.
+- Button styles are in `App.axaml`: `Button.winbtn` (rounded square, transparent, muted icon), `:pointerover` (text color icon, `#14FFFFFF` highlight on `/template/ ContentPresenter#PART_ContentPresenter`), and `Button.winbtn.close` for the soft red hover (`#2EE5484D` background, `#FF8589` icon). The close button has `Classes="winbtn close"`.
+- Possible later setting: a "dots" style for the buttons (three small circles, macOS style).
+
+Scroll bar (colors, arrows and width done, gradient still to do):
+- The app uses `Fluent2Theme`, so the resource names come from the `Avalonia.Themes.Fluent2` package. They were found by scanning `Avalonia.Themes.Fluent2.dll` for text starting with `ScrollBar`. Names are case-sensitive and a wrong name is silently ignored, so there is no error when a name is wrong.
+- In `Application.Resources`: `ScrollBarThumbBackground` (the resting color, `#3A2F55`), `ScrollBarThumbFillPointerOver` (`#7C3AED`), `ScrollBarThumbFillPressed` (`#A78BFA`), `ScrollBarTrackFillPointerOver` (dark track `#140F22`), and `ScrollBarVerticalThumbCollapsedTransform` as a `ScaleTransform` with `ScaleX="0.5"` (resting thumb is about 3 px wide, expanded is about 6 px).
+- Other names that exist if needed: `ScrollBarSize`, `ScrollBarThumbThickness`, `ScrollBarThumbCornerRadius`, `ScrollBarTrackFill`, `ScrollBarThumbFillDisabled`.
+- Names that do NOT exist in this theme (do nothing): `ScrollBarThumbFill`, `ScrollBarPanningThumbBackground`.
+- The arrow buttons are hidden with a style in `Application.Styles`: selector `ScrollBar /template/ RepeatButton`, setter `IsVisible` = `False`.
+- The scroll bar already grows on hover by itself (this is the theme's own behavior).
+- Still to do (6h-3): make `ScrollBarThumbFillPointerOver` a top-to-bottom `LinearGradientBrush` (`#7C3AED` to `#C026D3`) and `ScrollBarThumbFillPressed` the lighter pair (`#A78BFA` to `#E879F9`).
+
 ## Things that are easy to forget
 
 - Top 200 plays = 2 requests, offsets 0 and 100, 100 plays each. URL shape: `/api/v2/users/{id}/scores/best?legacy_only=0&include_fails=0&mode=osu&limit=100&offset=N`.
@@ -122,16 +155,23 @@ Numbers seen in the app for YaXeno's plays (same in the debug and the release bu
 
 ## Done so far
 
-Settings screen with a color wheel for the accent color, Reset colors, and the accent color saved between launches (needs one more test run), Connect to osu!, plays list, filters (minimum pp, maximum accuracy, only misses, lazer only), sorting with high-to-low and low-to-high, paging, live updates, the pp calculator inside the app, map download and cache, SS pp and Play gain per play, credentials screen, encrypted saving, Log out with confirmation, dark theme with named colors, gradient buttons, the card grid, beatmap page and osu!direct links on each card, the lazer switch and saving it between launches, Search button text, cover images with a disk cache, Profile gain, Most Gain sorting, build trimming (104 MB without the .NET runtime).
+Settings screen with a color wheel for the accent color, Reset colors, the accent color saved between launches (tested, works), Connect to osu!, plays list, filters (minimum pp, maximum accuracy, only misses, lazer only), sorting with high-to-low and low-to-high, paging, live updates, the pp calculator inside the app, map download and cache, SS pp and Play gain per play, credentials screen, encrypted saving, Log out with confirmation, dark theme with named colors, gradient buttons, the card grid, beatmap page and osu!direct links on each card, the lazer switch and saving it between launches, Search button text, cover images with a disk cache, Profile gain, Most Gain sorting, build trimming (104 MB without the .NET runtime), custom window bar with working minimize, maximize and close buttons (6g), scroll bar colors, hidden arrows and resting width (6h).
 
 ## Not done yet (in this order)
 
-1. Finish and test saving the accent color (6f).
-2. Custom minimize, maximize and close buttons.
-3. Custom scroll bar.
-4. Packaging and the comparison with Electron: size with and without the .NET runtime, startup time, pp accuracy.
-5. Color customizing, last: one swatch row (a dropdown `ColorPicker` with the wheel) for each of the 9 colors, saving all 9 colors, Reset colors for all 9, and hardening so a bad saved color falls back to the default instead of crashing the app at startup. Maybe also a setting for the lazer location.
-6. Optional: use the `perfect` field to catch slider-break chokes. Log in with osu!. Fade at the bottom of the covers. Cut the build further (more unused game files, for example the `av*.dll` video files).
+1. Finish the custom scroll bar (6h-3): the gradient on hover and while dragging (see above).
+2. Packaging and the comparison with Electron: size with and without the .NET runtime, startup time, pp accuracy. Also make the `.ico` from the logo SVG and set it as the window icon and the exe icon.
+3. Color customizing, last: one swatch row (a dropdown `ColorPicker` with the wheel) for each of the 9 colors, saving all 9 colors, Reset colors for all 9, and hardening so a bad saved color falls back to the default instead of crashing the app at startup. Maybe also a setting for the lazer location.
+4. Optional, parked: use the `perfect` field to catch slider-break chokes. Log in with osu!. Fade at the bottom of the covers. Cut the build further (more unused game files, for example the `av*.dll` video files).
+
+## Ideas for later releases (not planned yet)
+
+Only the first one is simple. None of these are started.
+
+- **Fixed chokes.** Each time a user is searched, save the current choke list (map, mods, misses, accuracy, pp) in a file in `%APPDATA%\OsuChokeTracker\`. Next search, compare with the saved list: the same map and mods with fewer misses, a full combo or higher pp counts as fixed. Gives a "fixed since last time" count. Only covers the top 200 plays, so a fix that does not beat a score in that list is not seen. The recent scores endpoint of the API can catch some of those, but only a limited window of plays.
+- **Where the pp is being missed.** Near the top of the program, show an average of the pp lost across the chokes, and split it by map type. A first version can use the aim, speed and accuracy difficulty values the pp calculator already gives (high speed and low aim means stream or stamina, high aim and low speed means jumps). Finer labels (stream, finger control, tech) are not in the calculator and would need pattern detection on the map file, which only gives rough guesses.
+- **Replay analysis.** Read the replay files and give tips on what to improve: timing habits (early or late, how steady), where a play broke, and aim offset relative to the circle centers (overaim and underaim). A replay has every cursor position and key press, so it is more reliable than reading the game's memory live. Stable and lazer store replays differently. osu!lazer seems to have an accuracy heatmap on its results screen, but this is not confirmed and the osu! API does not send it.
+- **Live game data.** Needs a separate memory-reading tool and works differently for stable and lazer. Much bigger and more fragile than replay analysis, so only if the others are not enough. Check osu!'s rules and the tool's terms first.
 
 ## Never
 
