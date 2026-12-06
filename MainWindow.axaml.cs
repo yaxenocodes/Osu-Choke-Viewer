@@ -17,8 +17,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        AccentPicker.Color = Color.Parse("#7c3aed");
         _settings = SettingsStore.Load();
+        AccentPicker.Color = Color.Parse(_settings.AccentStart);
         LazerSwitch.IsChecked = _settings.UseLazer;
         string[]? saved = CredentialStore.Load();
         if (saved != null)
@@ -296,10 +296,12 @@ public partial class MainWindow : Window
     private void AccentPicker_ColorChanged(object? sender, ColorChangedEventArgs e)
     {
         Application.Current!.Resources["AccentStartColor"] = e.NewColor;
+        _settings.AccentStart = e.NewColor.ToString();
+        SettingsStore.Save(_settings);
     }
     private void ResetButton_Click(object? sender, RoutedEventArgs e)
-{
-    AccentPicker.Color = Color.Parse("#7c3aed");
-}
+    {
+        AccentPicker.Color = Color.Parse("#7c3aed");
+    }
 
 }

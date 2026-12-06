@@ -41,9 +41,9 @@ dotnet publish -c Release -r win-x64 --self-contained false -o C:\Projects\publi
 - `MapCache.cs`: downloads a beatmap file once from osu!, saves it in `%APPDATA%\OsuChokeTracker\mapcache`, waits 600 ms after each download.
 - `CoverCache.cs`: downloads a cover once, saves it as `{set id}.jpg` in `%APPDATA%\OsuChokeTracker\covercache`. Returns null if the download fails.
 - `CredentialStore.cs`: saves, loads and deletes the Client ID and Secret, encrypted with Windows (DPAPI) in `%APPDATA%\OsuChokeTracker\credentials.dat`. Only readable by this Windows account.
-- `AppSettings.cs` and `SettingsStore.cs`: the settings (right now only `UseLazer`) saved as JSON in `%APPDATA%\OsuChokeTracker\settings.json`. Missing or broken file gives defaults.
+- `AppSettings.cs` and `SettingsStore.cs`: the settings (`UseLazer`, and `AccentStart`, the accent color as hex text with default `#7c3aed`) saved as JSON in `%APPDATA%\OsuChokeTracker\settings.json`. Missing or broken file gives defaults. A valid JSON file with a bad color text is NOT handled yet (see "Not done yet").
 - `App.axaml`: the theme. Dark theme, the named colors and brushes (see "Colors" below), and the `accent` button style.
-- `MainWindow.axaml`: the window layout. A Grid holds two screens: `MainPanel` (search, filters, cards, paging) and `CredentialsPanel`. The cards come from an `ItemsControl` (`CardsList`) with a `WrapPanel` and a `DataTemplate`.
+- `MainWindow.axaml`: the window layout. A Grid holds three screens: `MainPanel` (search, filters, cards, paging), `CredentialsPanel` and `SettingsPanel` (a `ColorView` named `AccentPicker` with a wheel, plus Reset colors and Back buttons). The cards come from an `ItemsControl` (`CardsList`) with a `WrapPanel` and a `DataTemplate`.
 - `MainWindow.axaml.cs`: click handlers, filtering, sorting, paging, building the cards, the SS calculation (`LoadSsAsync`), loading covers (`LoadCoversAsync`), saving and loading credentials and settings, logout, opening the card links.
 - `ConfirmWindow.axaml` and `.axaml.cs`: the "Are you sure you want to logout?" window. Returns true or false to `LogoutButton_Click`.
 - `Program.cs`, `App.axaml.cs`: Avalonia startup files from the template.
@@ -55,6 +55,17 @@ All colors are named so the settings tab can change them later. Windows use `{Dy
 - Colors: `BgColor` #0f0b1a, `CardColor` #181226, `LineColor` #2a2140, `TextColor` #f3effa, `MutedColor` #a59fb8, `AccentStartColor` #7c3aed, `AccentEndColor` #c026d3, `AccentLightStartColor` #a78bfa, `AccentLightEndColor` #e879f9.
 - Brushes: `BgBrush`, `CardBrush`, `LineBrush`, `TextBrush`, `MutedBrush`, `AccentBrush` (purple to magenta gradient, for buttons), `AccentTextBrush` (lighter gradient, for the gain number).
 - Buttons with `Classes="accent"` get the gradient, including hover and pressed states.
+
+## Settings screen and colors
+
+- The Settings button (top row, next to Log out) hides `MainPanel` and shows `SettingsPanel`. Back does the reverse.
+- The picker is `ColorView` from the NuGet package `Avalonia.Controls.ColorPicker` (12.2.1, same version as the other Avalonia packages). `ColorSpectrumShape="Ring"` makes the spectrum a wheel. It has a brightness slider and a hex box built in.
+- The package needs its own styles. `App.axaml` has `<StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent2.axaml" />` under `<Fluent2Theme />`. The path `Themes/Fluent/Fluent.xaml` (from the docs) crashes the app at startup with this theme. Without the include, the picker is invisible.
+- The brushes in `App.axaml` use `{DynamicResource ...Color}` for their colors. With `StaticResource` they would never update when a color changes at runtime.
+- `AccentPicker_ColorChanged` writes `e.NewColor` (a real `Color`, not text) into `Application.Current.Resources["AccentStartColor"]`, stores the hex text in `_settings.AccentStart` and saves the settings file. Reset colors just sets the picker back to `#7c3aed`, which fires the same handler.
+- In the constructor the order matters: load `_settings` first, THEN set `AccentPicker.Color` from `_settings.AccentStart`. Setting the picker fires `ColorChanged`, which saves. If it runs before the settings are loaded, it overwrites `settings.json` with defaults and loses the lazer switch.
+- Only the accent START color is editable so far. The end of the gradient and the other colors are fixed in `App.axaml`.
+- The XAML preview panel in VS Code often shows errors about `ColorView` until you run `dotnet build`. Trust the build and the real app, not the preview.
 
 ## Things that are easy to forget
 
@@ -111,15 +122,15 @@ Numbers seen in the app for YaXeno's plays (same in the debug and the release bu
 
 ## Done so far
 
-Connect to osu!, plays list, filters (minimum pp, maximum accuracy, only misses, lazer only), sorting with high-to-low and low-to-high, paging, live updates, the pp calculator inside the app, map download and cache, SS pp and Play gain per play, credentials screen, encrypted saving, Log out with confirmation, dark theme with named colors, gradient buttons, the card grid, beatmap page and osu!direct links on each card, the lazer switch and saving it between launches, Search button text, cover images with a disk cache, Profile gain, Most Gain sorting, build trimming (104 MB without the .NET runtime).
+Settings screen with a color wheel for the accent color, Reset colors, and the accent color saved between launches (needs one more test run), Connect to osu!, plays list, filters (minimum pp, maximum accuracy, only misses, lazer only), sorting with high-to-low and low-to-high, paging, live updates, the pp calculator inside the app, map download and cache, SS pp and Play gain per play, credentials screen, encrypted saving, Log out with confirmation, dark theme with named colors, gradient buttons, the card grid, beatmap page and osu!direct links on each card, the lazer switch and saving it between launches, Search button text, cover images with a disk cache, Profile gain, Most Gain sorting, build trimming (104 MB without the .NET runtime).
 
 ## Not done yet (in this order)
 
-1. Settings tab: color wheel, brightness, hex box, reset, and a setting for the lazer location. Check first that Avalonia 12.2.1 ships a ready-made color picker.
-2. Save the color settings (add them to `AppSettings`).
-3. Custom minimize, maximize and close buttons.
-4. Custom scroll bar.
-5. Packaging and the comparison with Electron: size with and without the .NET runtime, startup time, pp accuracy.
+1. Finish and test saving the accent color (6f).
+2. Custom minimize, maximize and close buttons.
+3. Custom scroll bar.
+4. Packaging and the comparison with Electron: size with and without the .NET runtime, startup time, pp accuracy.
+5. Color customizing, last: one swatch row (a dropdown `ColorPicker` with the wheel) for each of the 9 colors, saving all 9 colors, Reset colors for all 9, and hardening so a bad saved color falls back to the default instead of crashing the app at startup. Maybe also a setting for the lazer location.
 6. Optional: use the `perfect` field to catch slider-break chokes. Log in with osu!. Fade at the bottom of the covers. Cut the build further (more unused game files, for example the `av*.dll` video files).
 
 ## Never
