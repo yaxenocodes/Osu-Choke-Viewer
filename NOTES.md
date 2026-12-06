@@ -160,9 +160,8 @@ Settings screen with a color wheel for the accent color, Reset colors, the accen
 
 ## Not done yet (in this order)
 
-1. Packaging and the comparison with Electron: size with and without the .NET runtime, startup time, pp accuracy. Also make the `.ico` from the logo SVG and set it as the window icon and the exe icon.
-2. Color customizing, last: one swatch row (a dropdown `ColorPicker` with the wheel) for each of the 9 colors, saving all 9 colors, Reset colors for all 9, and hardening so a bad saved color falls back to the default instead of crashing the app at startup. Maybe also a setting for the lazer location.
-3. Optional, parked: use the `perfect` field to catch slider-break chokes. Log in with osu!. Fade at the bottom of the covers. Cut the build further (more unused game files, for example the `av*.dll` video files).
+1. Color customizing, last: one swatch row (a dropdown `ColorPicker` with the wheel) for each of the 9 colors, saving all 9 colors, Reset colors for all 9, and hardening so a bad saved color falls back to the default instead of crashing the app at startup. Maybe also a setting for the lazer location.
+2. Optional, parked: use the `perfect` field to catch slider-break chokes. Log in with osu!. Fade at the bottom of the covers. Cut the build further (more unused game files, for example the `av*.dll` video files).
 
 ## Ideas for later releases (not planned yet)
 
