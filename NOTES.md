@@ -4,7 +4,7 @@ Last updated: 2026-12-05
 
 ## What this is
 
-A desktop app. You enter your own osu! API credentials once, type an osu! username, and it loads that player's top 200 plays. It shows the ones with room to improve (misses, low accuracy) as a grid of cards and can show how much pp an SS would gain on each play. Each card links to the beatmap page and to osu!direct. Built with C# and Avalonia, rebuilt from an Electron version so the two can be compared (size, startup time, looks, pp accuracy, effort).
+A desktop app. You enter your own osu! API credentials once, type an osu! username, and it loads that player's top 200 plays. It shows the ones with room to improve (misses, low accuracy) as a grid of cards with the map cover, and shows how much pp an SS would gain on each play and on the whole profile. Each card links to the beatmap page and to osu!direct. Built with C# and Avalonia, rebuilt from an Electron version so the two can be compared (size, startup time, looks, pp accuracy, effort).
 
 Electron version (finished, packaged): `C:\Users\leeeb\OneDrive\Desktop\Osu project`
 Electron numbers to compare against: 370 MB unzipped, 159 MB zipped, about 0.5 s startup.
@@ -18,18 +18,33 @@ Electron numbers to compare against: 370 MB unzipped, 159 MB zipped, about 0.5 s
 
 The credentials are typed only into the app. Never write the real values in any file or in Git.
 
+## How to make the release build
+
+```
+dotnet publish -c Release -r win-x64 --self-contained false -o C:\Projects\publish-test
+```
+
+- Output goes outside the project so `git add .` never picks it up.
+- `--self-contained false` leaves out the .NET runtime, so the PC needs .NET installed. A self-contained build would be bigger. Measure both for the Electron comparison.
+- Current size: 104 MB.
+- `OsuChokeTracker.csproj` has a target called `TrimPublish` that removes every `.pdb` file and `osu.Game.Resources.dll` (129 MB) from the publish output. It only affects `dotnet publish`, not `dotnet run`.
+- List the biggest files in a build: `Get-ChildItem C:\Projects\publish-test -Recurse | Sort-Object Length -Descending | Select-Object -First 10 Name, @{n='MB';e={[math]::Round($_.Length/1MB,1)}}`
+
 ## What each file does
 
 - `OsuApi.cs`: talks to osu! (get a token, turn a username into a user ID, get the top 200 plays as 2 requests).
-- `Play.cs`: the classes the plays JSON is turned into (`Play`, `PlayStats`, `MapInfo`, `MapSetInfo`). `Play` also has `GetCalcMods()` (adds CL for stable plays), `SsPp`, `SsReady` and `Gain`.
-- `PlayCard.cs`: what one card shows, as ready-made text (title, accuracy, misses, pp, SS pp, gain, the two link URLs). `ShowPlays()` builds a list of these and the window draws one card for each.
+- `Play.cs`: the classes the plays JSON is turned into (`Play`, `PlayStats`, `MapInfo`, `MapSetInfo`, `CoverInfo`). `Play` also has `GetCalcMods()` (adds CL for stable plays), `SsPp`, `SsReady` and `Gain`. `CoverInfo.Card` reads `card@2x` from the JSON.
+- `PlayCard.cs`: what one card shows, as ready-made text (title, accuracy, misses, pp, SS pp, gain, profile gain, the link URLs) plus the cover image. `ShowPlays()` builds a list of these and the window draws one card for each. `Cover` raises `PropertyChanged` so the picture appears when it finishes loading.
+- `ProfileMath.cs`: `WeightedTotal(List<double>)` sorts pp high to low and adds each times 0.95 to the power of its position.
 - `MapFile.cs`: wraps a decoded beatmap so the game's calculator can use it.
 - `PpCalculator.cs`: `CalculateSs(mapPath, mods)` returns the pp of an SS on that map with those mods.
 - `MapCache.cs`: downloads a beatmap file once from osu!, saves it in `%APPDATA%\OsuChokeTracker\mapcache`, waits 600 ms after each download.
+- `CoverCache.cs`: downloads a cover once, saves it as `{set id}.jpg` in `%APPDATA%\OsuChokeTracker\covercache`. Returns null if the download fails.
 - `CredentialStore.cs`: saves, loads and deletes the Client ID and Secret, encrypted with Windows (DPAPI) in `%APPDATA%\OsuChokeTracker\credentials.dat`. Only readable by this Windows account.
+- `AppSettings.cs` and `SettingsStore.cs`: the settings (right now only `UseLazer`) saved as JSON in `%APPDATA%\OsuChokeTracker\settings.json`. Missing or broken file gives defaults.
 - `App.axaml`: the theme. Dark theme, the named colors and brushes (see "Colors" below), and the `accent` button style.
 - `MainWindow.axaml`: the window layout. A Grid holds two screens: `MainPanel` (search, filters, cards, paging) and `CredentialsPanel`. The cards come from an `ItemsControl` (`CardsList`) with a `WrapPanel` and a `DataTemplate`.
-- `MainWindow.axaml.cs`: click handlers, filtering, sorting, paging, building the cards, the SS calculation (`LoadSsAsync`), saving and loading credentials, logout, opening the card links.
+- `MainWindow.axaml.cs`: click handlers, filtering, sorting, paging, building the cards, the SS calculation (`LoadSsAsync`), loading covers (`LoadCoversAsync`), saving and loading credentials and settings, logout, opening the card links.
 - `ConfirmWindow.axaml` and `.axaml.cs`: the "Are you sure you want to logout?" window. Returns true or false to `LogoutButton_Click`.
 - `Program.cs`, `App.axaml.cs`: Avalonia startup files from the template.
 
@@ -51,16 +66,19 @@ All colors are named so the settings tab can change them later. Windows use `{Dy
 - Max accuracy filter is strict: anything at or above the cap is hidden, regardless of misses.
 - A slider break costs combo but is not counted as a miss. The `perfect` field in the plays JSON should be false for any non-FC (not yet used or verified).
 - Weighted total = all plays sorted high to low, each multiplied by 0.95 to the power of its position, then added up.
+- Profile gain = weighted total with that one play's pp swapped for its SS pp, minus the weighted total now. It uses all 200 plays, not only the filtered ones. For a play at the top of the list it equals the play gain.
 - Beatmap files download from `https://osu.ppy.sh/osu/{beatmap id}`. osu! returns 429 if requests come too fast, so wait about 600 ms between downloads and cache every map on disk.
 - Only 1.5x DT is ranked, so custom-rate plays never appear in top plays.
-- SS pp is calculated only for the plays on the current page, in the background, when "Show SS pp" is ticked. The first time each map takes about 600 ms (download); after that it is instant.
+- SS pp is calculated in the background. Normally only for the plays on the current page, when "Show SS pp" is ticked. With the sort set to Most Gain (index 3 in `SortBox`) it is calculated for ALL filtered plays, even if "Show SS pp" is off. The first time each map takes about 600 ms (download), so a first Most Gain run can take a couple of minutes. After that it is instant.
+- The condition at the bottom of `ShowPlays` needs the brackets: `(showSs || needAll) && !_calculating && ...`. Without them it can start a second calculation while one is running.
 - The "Search" button is still named `SubmitButton` in the code (`SubmitButton_Click`). Only its text changed.
 - Card links: "Beatmap page" opens `https://osu.ppy.sh/beatmapsets/{set id}#osu/{beatmap id}` in the browser. "osu!direct" uses `osu://b/{beatmap id}`, the same link the osu! website uses for both stable and lazer. Both buttons store their link in `Tag` and share one click handler, `OpenLink_Click`.
-- Which program opens an `osu://` link is decided by Windows, and on this PC that is stable. Lazer does not show up as a choice in Windows' default apps. So the "osu!direct: Lazer" switch (`LazerSwitch`) starts lazer itself: `%LOCALAPPDATA%\osulazer\current\osu!.exe` with the link as its argument. If lazer is installed somewhere else, the app shows "Could not find osu!(lazer) at ...".
-- The lazer switch is NOT saved between launches yet. Saving it is the next piece (`AppSettings.cs` and `SettingsStore.cs`, settings in `%APPDATA%\OsuChokeTracker\settings.json`).
+- Which program opens an `osu://` link is decided by Windows, and on this PC that is stable. Lazer does not show up as a choice in Windows' default apps. So the "osu!direct: Lazer" switch (`LazerSwitch`) starts lazer itself: `%LOCALAPPDATA%\osulazer\current\osu!.exe` with the link as its argument. If lazer is installed somewhere else, the app shows "Could not find osu!(lazer) at ...". The switch position is saved in `settings.json` and restored at startup.
+- Covers: the picture URL comes from the plays JSON (`beatmapset.covers`, field `card@2x`), not built by hand. Cards show a purple placeholder band, then the picture when the download finishes. Pictures are decoded at 560 px wide. Delete the `covercache` folder to force a re-download.
 - A `[JsonPropertyName("...")]` must sit directly above the property it names. Do not put other properties between them.
 - The editor can show red marks on new classes or Click names until you run `dotnet build`. Build first, then reload the window if the red stays.
-- Build warnings NU1902 and NU1903 (AutoMapper, SixLabors.ImageSharp) come from the calculator package's dependencies. Low risk for this app, because it never processes untrusted files with them. Updating the package later may clear them.
+- Build warnings NU1902 and NU1903 (AutoMapper, SixLabors.ImageSharp) come from the calculator package's dependencies. Low risk for this app, because it never processes untrusted files with them. Updating the package later may clear them. Warnings CA1416 on `CredentialStore.cs` only say the encryption is Windows-only, which is fine.
+- The `.pdb` files in the build come inside the SkiaSharp and HarfBuzzSharp NuGet packages, so build switches like `DebugType=none` do not remove them. The `TrimPublish` target does.
 - Control names in the window: `UsernameBox`, `SubmitButton`, `LogoutButton`, `LazerSwitch`, `MinPpBox`, `MaxAccBox`, `SortBox`, `OrderBox`, `PpPg`, `SsBox`, `MissesBox`, `LazerBox`, `OutputText`, `CardsList`, `PrevButton`, `PageLabel`, `NextButton`, `MainPanel`, `CredentialsPanel`, `ClientIdBox`, `ClientSecretBox`, `SaveCredsButton`, `CredsStatus`.
 
 ## The pp calculator (in the app)
@@ -69,7 +87,7 @@ All colors are named so the settings tab can change them later. Windows use `{Dy
 - For stable plays, CL is added before calculating or the pp comes out too high.
 - For non-CL (lazer) plays, `LargeTickMiss = 0` and `SliderTailHit = slider count` are added to the hit statistics.
 - Older calculators (rosu-pp-js, Rosu.Net) overshoot on some maps and are not CL-aware. Do not go back to them.
-- `osu.Game.Resources.dll` (about 135 MB) is not needed for the calculation. The real build must exclude it and the other unused files (still to do).
+- `osu.Game.Resources.dll` (about 129 MB) is not needed for the calculation. It is left out of the release build by `TrimPublish`, and the SS numbers were re-checked on the published build and matched.
 - Known small gap: the C# calculator gives 478.31 where the tool gives 478.97 (HR map). Only the "reading" term differs (about 0.14%). Stable play: 221.59 vs 221.61. Left as is for now. Fallback if it matters: run PerformanceCalculator as a separate program.
 - The package `System.Security.Cryptography.ProtectedData` was also added (for the credential encryption).
 
@@ -80,32 +98,29 @@ Compare against the osu! client for these two plays:
 - Stable SS with DT, beatmap file `4179442.osu`: API pp is 221.607. With DT only the calculator says 235.58, with DT + CL it says 221.61. The CL version is the correct one.
 - HR play on beatmap 5682373 (Heartless, Cut Ver.): the client shows about 479 for an SS. The app shows 478.31 and the tool gives 478.97.
 
-If a future change makes these numbers differ from the client, something is wrong.
+Numbers seen in the app for YaXeno's plays (same in the debug and the release build): Heartless (HR) 478.31, Heartless (NM, Uri's Extra) 380.10, Mou li kai? 380.86, Domino 345.15, Daidai Genome 430.98, Yuki no Hana 299.57. If a future change makes these differ, something is wrong (unless the plays or the calculator package changed).
 
 ## If osu! changes something
 
-1. If pp numbers drift: update the calculator package to the newest version, rebuild, then re-check the two plays above.
+1. If pp numbers drift: update the calculator package to the newest version, rebuild, then re-check the plays above.
 2. If a request fails: note which one (token, user lookup, scores, or map download) and the error message. Fix that method in `OsuApi.cs` or `MapCache.cs`.
 3. If JSON fields change names: update the matching property in `Play.cs`. The `[JsonPropertyName("...")]` is the name osu! sends.
 4. If the credentials stop working: click Log out, make sure the Client ID and Secret are still valid on the osu! website (Settings, OAuth), and enter them again.
 5. If the card links stop working: check the link shapes in the "Things that are easy to forget" list against the osu! website's own buttons.
+6. If covers stop showing: check that `beatmapset.covers` still has a `card@2x` field in the plays JSON, and whether `covercache` fills with `.jpg` files.
 
 ## Done so far
 
-Connect to osu!, plays list, filters (minimum pp, maximum accuracy, only misses, lazer only), sorting with high-to-low and low-to-high, paging, live updates, the pp calculator inside the app, map download and cache, SS pp and Play gain per play, credentials screen, encrypted saving, Log out with confirmation, dark theme with named colors, gradient buttons, the card grid, beatmap page and osu!direct links on each card, the lazer switch, Search button text.
+Connect to osu!, plays list, filters (minimum pp, maximum accuracy, only misses, lazer only), sorting with high-to-low and low-to-high, paging, live updates, the pp calculator inside the app, map download and cache, SS pp and Play gain per play, credentials screen, encrypted saving, Log out with confirmation, dark theme with named colors, gradient buttons, the card grid, beatmap page and osu!direct links on each card, the lazer switch and saving it between launches, Search button text, cover images with a disk cache, Profile gain, Most Gain sorting, build trimming (104 MB without the .NET runtime).
 
 ## Not done yet (in this order)
 
-1. Save the lazer switch between launches (`AppSettings`, `SettingsStore`).
-2. Cover image on each card (download, show, cache on disk).
-3. Profile gain (add up the weighted total with one play's pp swapped for its SS pp).
-4. "Most Gain" sorting. The option is in the Sort by list but is not wired up yet. It needs SS calculated for all filtered plays.
-5. Trimming the build size (exclude `osu.Game.Resources.dll` and other unused files).
-6. Settings tab: color wheel, brightness, hex box, reset, and a setting for the lazer location.
-7. Custom minimize, maximize and close buttons.
-8. Custom scroll bar.
-9. Packaging and the comparison with Electron.
-10. Optional: use the `perfect` field to catch slider-break chokes. Log in with osu!.
+1. Settings tab: color wheel, brightness, hex box, reset, and a setting for the lazer location. Check first that Avalonia 12.2.1 ships a ready-made color picker.
+2. Save the color settings (add them to `AppSettings`).
+3. Custom minimize, maximize and close buttons.
+4. Custom scroll bar.
+5. Packaging and the comparison with Electron: size with and without the .NET runtime, startup time, pp accuracy.
+6. Optional: use the `perfect` field to catch slider-break chokes. Log in with osu!. Fade at the bottom of the covers. Cut the build further (more unused game files, for example the `av*.dll` video files).
 
 ## Never
 
