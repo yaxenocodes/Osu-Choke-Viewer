@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="OsuChokeTracker.App"
              RequestedThemeVariant="Dark">
-    <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
     <Application.Resources>
         <Color x:Key="BgColor">#0f0b1a</Color>
         <Color x:Key="CardColor">#181226</Color>
@@ -14,21 +13,22 @@
         <Color x:Key="AccentLightStartColor">#a78bfa</Color>
         <Color x:Key="AccentLightEndColor">#e879f9</Color>
         <LinearGradientBrush x:Key="AccentBrush" StartPoint="0%,0%" EndPoint="100%,0%">
-            <GradientStop Color="{StaticResource AccentStartColor}" Offset="0"/>
-            <GradientStop Color="{StaticResource AccentEndColor}" Offset="1"/>
+            <GradientStop Color="{DynamicResource AccentStartColor}" Offset="0"/>
+            <GradientStop Color="{DynamicResource AccentEndColor}" Offset="1"/>
         </LinearGradientBrush>
          <LinearGradientBrush x:Key="AccentTextBrush" StartPoint="0%,0%" EndPoint="100%,0%">
-            <GradientStop Color="{StaticResource AccentLightStartColor}" Offset="0"/>
-            <GradientStop Color="{StaticResource AccentLightEndColor}" Offset="1"/>
+            <GradientStop Color="{DynamicResource AccentLightStartColor}" Offset="0"/>
+            <GradientStop Color="{DynamicResource AccentLightEndColor}" Offset="1"/>
         </LinearGradientBrush>
-        <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}"/>
-        <SolidColorBrush x:Key="CardBrush" Color="{StaticResource CardColor}"/>
-        <SolidColorBrush x:Key="LineBrush" Color="{StaticResource LineColor}"/>
-        <SolidColorBrush x:Key="TextBrush" Color="{StaticResource TextColor}"/>
-        <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource MutedColor}"/>
+        <SolidColorBrush x:Key="BgBrush" Color="{DynamicResource BgColor}"/>
+        <SolidColorBrush x:Key="CardBrush" Color="{DynamicResource CardColor}"/>
+        <SolidColorBrush x:Key="LineBrush" Color="{DynamicResource LineColor}"/>
+        <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource TextColor}"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="{DynamicResource MutedColor}"/>
     </Application.Resources>
     <Application.Styles>
         <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent2.axaml" />
         <Style Selector="Button.accent">
     <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
     <Setter Property="Foreground" Value="White"/>

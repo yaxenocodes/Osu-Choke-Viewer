@@ -279,5 +279,16 @@ public partial class MainWindow : Window
         _page++;
         ShowPlays();
     }
+    private void SettingsButton_Click(object? sender, RoutedEventArgs e)
+    {
+        MainPanel.IsVisible = false;
+        SettingsPanel.IsVisible = true;
+    }
+
+    private void BackButton_Click(object? sender, RoutedEventArgs e)
+    {
+        MainPanel.IsVisible = true;
+        SettingsPanel.IsVisible = false;
+    }
 
 }
