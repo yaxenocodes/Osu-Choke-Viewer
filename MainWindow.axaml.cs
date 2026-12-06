@@ -192,6 +192,10 @@ public partial class MainWindow : Window
         {
             filtered = filtered.OrderBy(play => play.Statistics.CountMiss).ToList();
         }
+        else if (sortChoice == 3)
+        {
+            filtered = filtered.OrderBy(play => play.Gain).ToList();
+        }
         bool highToLow = OrderBox.SelectedIndex == 0;
         if (highToLow)
         {
@@ -243,9 +247,11 @@ public partial class MainWindow : Window
         CardsList.ItemsSource = cards;
         _ = LoadCoversAsync(cards);
         OutputText.Text = "Plays Shown: " + filtered.Count;
-        if (showSs && !_calculating && shown.Any(play => !play.SsReady))
+        bool needAll = sortChoice == 3;
+        var toCalc = needAll ? filtered : shown;
+        if ((showSs || needAll) && !_calculating && toCalc.Any(play => !play.SsReady))
         {
-            _ = LoadSsAsync(shown);
+            _ = LoadSsAsync(toCalc);
         }
     }
     private void OptionChanged(object? sender, SelectionChangedEventArgs e)
