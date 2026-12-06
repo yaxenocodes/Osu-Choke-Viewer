@@ -5,9 +5,9 @@
         xmlns:local="using:OsuChokeTracker"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="OsuChokeTracker.MainWindow"
-        Title="Osu! Choke Tracker" Width="900" Height="650" WindowDecorations="BorderOnly" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}">
+        Title="Osu! Choke Tracker" Width="900" Height="650" WindowDecorations="BorderOnly" ExtendClientAreaToDecorationsHint="True" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}">
     <Grid RowDefinitions="Auto,*">
-        <Border Grid.Row="0" Height="34" PointerPressed="TitleBar_PointerPressed" Background="Transparent"
+        <Border Grid.Row="0" Height="26" PointerPressed="TitleBar_PointerPressed" Background="Transparent"
                 WindowDecorationProperties.ElementRole="TitleBar">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Spacing="2">
                 <Button x:Name="MinButton" Classes="winbtn" Click="MinButton_Click" WindowDecorationProperties.ElementRole="MinimizeButton">
@@ -22,7 +22,7 @@
             </StackPanel>
         </Border>
         <Grid Grid.Row="1">
-            <DockPanel x:Name="MainPanel" IsVisible="False" Margin="16">
+            <DockPanel x:Name="MainPanel" IsVisible="False" Margin="16,0,16,16">
                 <StackPanel DockPanel.Dock="Top" Spacing="12">
                     <TextBlock Text="Osu! Choke Tracker" FontSize="24"/>
                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -135,7 +135,7 @@
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>
-            <StackPanel x:Name="CredentialsPanel" Margin="16" Spacing="12" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel x:Name="CredentialsPanel" Margin="16,0,16,16" Spacing="12" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Text="Connect to osu!"  FontSize="24"/>
                 <TextBlock TextWrapping="Wrap" Text="This app needs your own osu! API key. On osu!, open Settings, then OAuth, then New OAuth Application. Name it anything, use http://localhost:7270/ as the callback URL, then paste the Client ID and Client Secret below."/>
                 <TextBox x:Name="ClientIdBox" PlaceholderText="Client ID"/>
@@ -143,7 +143,7 @@
                 <Button x:Name="SaveCredsButton" Content="Save and continue" Click="SaveCredsButton_Click" Classes="accent"/>
                 <TextBlock x:Name="CredsStatus"/>
             </StackPanel>
-            <StackPanel x:Name="SettingsPanel" IsVisible="False" Margin="16" Spacing="12">
+            <StackPanel x:Name="SettingsPanel" IsVisible="False" Margin="16,0,16,16" Spacing="12">
                 <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold" />
                 <TextBlock Text="Accent Color" />
                 <ColorView x:Name="AccentPicker" ColorSpectrumShape="Ring" Width="420" HorizontalAlignment="Left" ColorChanged="AccentPicker_ColorChanged" />
