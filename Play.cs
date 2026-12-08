@@ -26,8 +26,28 @@ public class Play
         return result.ToArray();
     }
     public double SsPp { get; set; }
+    public double NcPp { get; set; }
+    public double AimDiff { get; set; }
+    public double SpeedDiff { get; set; }
+    public int MapMaxCombo { get; set; }
     public bool SsReady { get; set; }
+    public bool NcReady { get; set; }
+    public double NcGain => NcPp - Pp;
+    public double StyleRatio => AimDiff > 0 ? SpeedDiff / AimDiff : 0;
+    public int Rank { get; set; }
     public double Gain => SsPp - Pp;
+    public string GetMapType()
+    {
+        if (StyleRatio >= 0.8)
+        {
+            return "Stream";
+        }
+        if (StyleRatio < 0.7)
+        {
+            return "Aim";
+        }
+        return "Balanced";
+    }
     [JsonPropertyName("accuracy")]
     public double Accuracy { get; set; }
     [JsonPropertyName("max_combo")]
@@ -44,6 +64,15 @@ public class Play
     public MapInfo Map { get; set; } = new MapInfo();
     [JsonPropertyName("beatmapset")]
     public MapSetInfo MapSet { get; set; } = new MapSetInfo();
+    [JsonPropertyName("is_perfect_combo")]
+    public bool? IsPerfectCombo { get; set; }
+    [JsonPropertyName("legacy_perfect")]
+    public bool? LegacyPerfect { get; set; }
+    [JsonPropertyName("perfect")]
+    public bool? Perfect { get; set; }
+
+    public bool IsChoke => Statistics.CountMiss > 0 || IsPerfectCombo == false || LegacyPerfect == false || Perfect == false;
+
 }
 public class MapInfo
 {

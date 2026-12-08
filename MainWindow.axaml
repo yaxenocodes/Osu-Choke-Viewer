@@ -6,9 +6,9 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="OsuChokeTracker.MainWindow"
         Icon="/logo.ico"
-        Title="Osu! Choke Tracker" Width="900" Height="650" WindowDecorations="BorderOnly" 
-        ExtendClientAreaToDecorationsHint="True" 
-        Background="{DynamicResource BgBrush}" 
+        Title="Osu! Choke Tracker" Width="900" Height="650" WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True"
+        Background="{DynamicResource BgBrush}"
         Foreground="{DynamicResource TextBrush}">
     <Grid RowDefinitions="Auto,*">
         <Border Grid.Row="0" Height="26" PointerPressed="TitleBar_PointerPressed" Background="Transparent"
@@ -36,10 +36,21 @@
                         <Button x:Name="SettingsButton" Content="Settings" Click="SettingsButton_Click"/>
                         <ToggleSwitch x:Name="LazerSwitch" OffContent="osu!direct: Stable" OnContent="osu!direct: Lazer" VerticalAlignment="Center" IsCheckedChanged="LazerSwitch_Changed"/>
                     </StackPanel>
+                    <Border x:Name="SummaryPanel" Padding="14,10" CornerRadius="16" BorderThickness="1"
+                            Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource LineBrush}">
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Name="TotalText" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="LostText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>                     
+                        </StackPanel>
+                    </Border>
                     <WrapPanel>
                         <StackPanel Margin="0,0,16,8">
                             <TextBlock Text="Minimum PP"/>
                             <NumericUpDown x:Name="MinPpBox" Value="0" Minimum="0" Width="140" ValueChanged="NumberChanged"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Minimum Gain"/>
+                            <NumericUpDown x:Name="MinGainBox" Value="0" Minimum="0" Width="140" ValueChanged="NumberChanged"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,16,8">
                             <TextBlock Text="Maximum accuracy"/>
@@ -72,11 +83,22 @@
                             </ComboBox>
                         </StackPanel>
                     </WrapPanel>
-                    <WrapPanel Margin="0,0,16,8">
-                        <CheckBox x:Name="SsBox" Content="Show SS pp" IsCheckedChanged="CheckChanged"/>
-                        <CheckBox x:Name="MissesBox" Content="Only Misses" IsCheckedChanged="CheckChanged"/>
-                        <CheckBox x:Name="LazerBox" Content="Lazer Only" IsCheckedChanged="CheckChanged"/>
-                    </WrapPanel>
+                    <Grid Margin="0,0,16,8" ColumnDefinitions="*,Auto">
+                        <WrapPanel Grid.Column="0">
+                            <CheckBox x:Name="SsBox" Content="Show SS pp" IsCheckedChanged="CheckChanged"/>
+                            <CheckBox x:Name="MissesBox" Content="Only Chokes" IsCheckedChanged="CheckChanged" IsChecked="True" />
+                            <CheckBox x:Name="LazerBox" Content="Lazer Only" IsCheckedChanged="CheckChanged"/>
+                        </WrapPanel>
+                        <StackPanel VerticalAlignment="Center" Spacing="8" Orientation="Horizontal" Grid.Column="1" HorizontalAlignment="Right">
+                            <TextBlock Text="Gain based on" Foreground="{DynamicResource MutedBrush}"/>
+                            <Border Background="#1d1630" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="3">
+                                <StackPanel Spacing="3" Orientation="Horizontal">
+                                    <RadioButton x:Name="NcRadio" Content="No-Choke pp" Classes="seg" GroupName="GainMode" IsCheckedChanged="CheckChanged" IsChecked="True" />
+                                    <RadioButton x:Name="SsRadio" Content="SS pp" Classes="seg" GroupName="GainMode" IsCheckedChanged="CheckChanged" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" Margin="0,12,0,0">
                     <Button x:Name="PrevButton" Content="Prev" Click="PrevButton_Click" />
@@ -102,9 +124,13 @@
                                                 <Image Source="{Binding Cover}" Stretch="UniformToFill"/>
                                             </Grid>
                                             <StackPanel Margin="16" Spacing="10">
-                                                <TextBlock Text="{Binding ModsText}" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
-                                                <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                                <TextBlock Text="{Binding Subtitle}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <TextBlock Text="{Binding ModsText}" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+                                                    <TextBlock Text="{Binding RankText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}"/>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Version}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Version}"/>
+                                                <TextBlock Text="{Binding Subtitle}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
                                                 <Grid ColumnDefinitions="*,*,*">
                                                     <StackPanel Grid.Column="0">
                                                         <TextBlock Text="Accuracy" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
@@ -122,8 +148,11 @@
                                                 <StackPanel IsVisible="{Binding ShowSs}" Spacing="2">
                                                     <TextBlock Text="If SS" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                                                     <TextBlock Text="{Binding SsText}" FontSize="15" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="No-choke" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
+                                                    <TextBlock Text="{Binding NcText}" FontSize="15" FontWeight="SemiBold"/>
                                                     <TextBlock Text="{Binding GainText}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource AccentTextBrush}"/>
                                                     <TextBlock Text="{Binding ProfileGainText}" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                                                    <TextBlock Text="{Binding FixText}" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
                                                 </StackPanel>
                                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                                     <Button Grid.Column="0" Content="Beatmap page" Tag="{Binding BeatmapUrl}" Click="OpenLink_Click"

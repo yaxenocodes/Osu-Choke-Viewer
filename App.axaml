@@ -29,11 +29,11 @@
         <LinearGradientBrush x:Key="ScrollBarThumbFillPointerOver" StartPoint="0%,0%" EndPoint="0%,100%">
             <GradientStop Color="#7C3AED" Offset="0"/>
             <GradientStop Color="#FF4FD8" Offset="1"/>
-            </LinearGradientBrush>
+        </LinearGradientBrush>
         <LinearGradientBrush x:Key="ScrollBarThumbFillPressed" StartPoint="0%,0%" EndPoint="0%,100%">
             <GradientStop Color="#A78BFA" Offset="0"/>
             <GradientStop Color="#FFB3F0" Offset="1"/>
-            </LinearGradientBrush>
+        </LinearGradientBrush>
         <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="#140F22"/>
         <ScaleTransform x:Key="ScrollBarVerticalThumbCollapsedTransform" ScaleX="0.5" ScaleY="1"/>
     </Application.Resources>
@@ -79,6 +79,23 @@
         </Style>
         <Style Selector="Button.winbtn.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="#2EE5484D"/>
+        </Style>
+        <Style Selector="RadioButton.seg">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="seg" CornerRadius="8" Padding="14,6" Background="{TemplateBinding Background}">
+                    <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" Foreground="{TemplateBinding Foreground}" />                    
+                </Border>
+            </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.seg:checked">
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="RadioButton.seg:checked /template/ Border#seg">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="ScrollBar /template/ RepeatButton">
             <Setter Property="IsVisible" Value="False"/>

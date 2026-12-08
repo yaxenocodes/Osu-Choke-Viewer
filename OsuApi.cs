@@ -32,7 +32,7 @@ public class OsuApi
         JsonDocument.Parse(text).RootElement.GetProperty("access_token").GetString();
 
     }
-    public async Task<int> GetUserIdAsync(string token, string username)
+    public async Task<UserInfo> GetUserAsync(string token, string username)
     {
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         string url = $"https://osu.ppy.sh/api/v2/users/@{Uri.EscapeDataString(username)}";
@@ -46,7 +46,12 @@ public class OsuApi
             throw new Exception("Osu! could not look up that user. Try again");
         }
         string text = await response.Content.ReadAsStringAsync();
-        return JsonDocument.Parse(text).RootElement.GetProperty("id").GetInt32();
+        JsonElement root = JsonDocument.Parse(text).RootElement;
+        UserInfo user = new UserInfo();
+        user.Id = root.GetProperty("id").GetInt32();
+        user.Pp = root.GetProperty("statistics").GetProperty("pp").GetDouble();
+        return user;
+        
     }
     public async Task<string> GetScoresTextAsync(string token, int userId, int offset)
     {

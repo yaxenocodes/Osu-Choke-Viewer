@@ -5,9 +5,12 @@
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>logo.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
-
+<PropertyGroup>
+  <DropFiles>;SixLabors.ImageSharp.dll;libveldrid-spirv.dll;SharpCompress.dll;avcodec-58.dll;avformat-58.dll;avutil-56.dll;swscale-5.dll;FFmpeg.AutoGen.dll;realm-wrappers.dll;bass.dll;bass_fx.dll;bassmix.dll;basswasapi.dll;SDL2.dll;SDL3.dll;SDL2-CS.dll;SDL3-CS.dll;vk.dll;ppy.Veldrid.dll;ppy.Veldrid.OpenGLBindings.dll;ppy.Veldrid.MetalBindings.dll;Vortice.D3DCompiler.dll;Vortice.Direct3D11.dll;Vortice.DirectX.dll;Vortice.DXGI.dll;Vortice.Mathematics.dll;stbi.dll;stbi.lib;StbiSharp.dll;e_sqlite3.dll;Microsoft.Data.Sqlite.dll;SQLitePCLRaw.core.dll;SQLitePCLRaw.provider.e_sqlite3.dll;SQLitePCLRaw.batteries_v2.dll;MongoDB.Bson.dll;TagLibSharp.dll;MessagePack.dll;Markdig.dll;Commons.Music.Midi.dll;Humanizer.dll;HidSharpCore.dll;OpenTabletDriver.dll;OpenTabletDriver.Configurations.dll;OpenTabletDriver.Native.dll;OpenTabletDriver.Plugin.dll;</DropFiles>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.1" />
     <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.2.1" />
@@ -26,6 +29,7 @@
       <ItemGroup>
         <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
         <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'osu.Game.Resources.dll'" />
+        <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$(DropFiles.Contains(';%(Filename)%(Extension);'))" />
       </ItemGroup>
       </Target>
 </Project>
